@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Notes de patch 26.11</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;700;800;900&display=swap');
+
+    :root {
+      --bg: #091428;
+      --gold: #c8aa6e;
+      --gold-dark: #785a28;
+      --text: #f0e6d2;
+      --muted: #9b9384;
+      --blue: #0ac8b9;
+      --red: #d13639;
+      --green: #2ecc71;
+      --orange: #f39c12;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    .navbar {
+      height: 72px;
+      background: rgba(17,17,17,.98);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 30px;
+      padding: 0 28px;
+      position: sticky;
+      top: 0;
+      z-index: 9999;
+      box-shadow: 0 6px 20px rgba(0,0,0,.35);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .riot {
+      color: white;
+      font-size: 11px;
+      line-height: .9;
+      font-weight: 900;
+    }
+
+    .lol-mark {
+      color: #c89b3c;
+      font-family: Cinzel, serif;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover { color: var(--gold); }
+
+    .nav-actions {
+      display: flex;
+      gap: 14px;
+    }
+
+    .search {
+      width: 40px;
+      height: 40px;
+      border: 0;
+      border-radius: 13px;
+      background: #2a2a2a;
+      color: white;
+      font-size: 22px;
+    }
+
+    .play {
+      border: 0;
+      background: #0bc6e3;
+      color: #010a13;
+      padding: 11px 22px;
+      border-radius: 12px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .hero {
+      position: relative;
+      min-height: 620px;
+      overflow: hidden;
+      background: #061021;
+      padding-top: 48px;
+      isolation: isolate;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to bottom, rgba(9,20,40,.15), rgba(9,20,40,.95)),
+        url("https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/a0d83fc4ddfd9dfccf036f1b1755ecd6af039c05-1920x1080.png") center/cover no-repeat;
+      filter: blur(20px);
+      transform: scale(1.12);
+      opacity: .65;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px 70px;
+      text-align: center;
+    }
+
+    .hero-img {
+      width: 100%;
+      max-width: 1180px;
+      height: 380px;
+      object-fit: cover;
+      display: block;
+      margin: 0 auto 42px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: 0 34px 90px rgba(0,0,0,.68);
+    }
+
+    .category {
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    h1 {
+      font-family: Cinzel, serif;
+      font-style: italic;
+      font-size: clamp(40px, 5vw, 64px);
+      color: white;
+      margin: 8px 0;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .author {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 58px 20px 90px;
+    }
+
+    .intro {
+      max-width: 820px;
+      margin: 0 auto 60px;
+      color: #d5c7a3;
+      font-size: 17px;
+      line-height: 1.8;
+    }
+
+    .patch-section {
+      margin-top: 50px;
+    }
+
+    .patch-section h2 {
+      font-family: Cinzel, serif;
+      color: var(--gold);
+      font-size: 38px;
+      margin: 0 0 24px;
+      padding-top: 28px;
+      border-top: 1px solid rgba(200,170,110,.35);
+    }
+
+    .champion-grid,
+    .item-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .champion-card,
+    .item-card {
+      background: linear-gradient(145deg, rgba(19,38,66,.98), rgba(9,20,40,.98));
+      border: 1px solid rgba(200,170,110,.22);
+      box-shadow: 0 16px 40px rgba(0,0,0,.28);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .champion-card:hover,
+    .item-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(200,170,110,.55);
+    }
+
+    .champion-card {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 22px;
+      padding: 22px;
+    }
+
+  .champion-img {
+
+  width: 120px;
+
+  height: 120px;
+
+  object-fit: cover;
+
+  border: 2px solid var(--gold-dark);
+
+  background: #010a13;
+
+  transition: .2s;
+  }
+
+.champion-card:hover .champion-img {
+
+  transform: scale(1.03);
+}
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-head h3 {
+      font-family: Cinzel, serif;
+      font-size: 30px;
+      margin: 0;
+    }
+
+    .desc {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      margin: 0 0 14px;
+    }
+
+    .tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .buff { color: var(--green); background: rgba(46,204,113,.14); }
+    .nerf { color: var(--red); background: rgba(209,54,57,.14); }
+    .adjust { color: var(--orange); background: rgba(243,156,18,.14); }
+
+    /* SPELLS RÉAUGMENTÉS */
+    .spell {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 11px;
+      align-items: center;
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: rgba(1,10,19,.42);
+      border-left: 2px solid var(--blue);
+    }
+
+    .spell img,
+    .spell img.spell-icon {
+      width: 34px !important;
+      height: 34px !important;
+      min-width: 34px !important;
+      max-width: 34px !important;
+      min-height: 34px !important;
+      max-height: 34px !important;
+      object-fit: cover !important;
+      border: 1px solid var(--gold-dark);
+      display: block !important;
+    }
+
+    .spell h4 {
+      margin: 0 0 2px;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .spell p {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    strong { color: var(--gold); }
+
+    /* ITEMS RÉAUGMENTÉS */
+    .item-card {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 18px;
+      align-items: center;
+      padding: 18px;
+    }
+
+    .item-card img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border: 2px solid var(--gold-dark);
+      background: #010a13;
+    }
+
+    .item-card p {
+      margin: 6px 0 0;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px;
+      border-top: 1px solid rgba(200,170,110,.25);
+    }
+
+    @media(max-width:1050px) {
+      .nav-links { display: none; }
+      .navbar { grid-template-columns: auto auto; }
+    }
+
+    @media(max-width:850px) {
+      .hero { min-height: 540px; }
+      .hero-img { height: 260px; }
+    }
+
+    @media(max-width:600px) {
+      .navbar { padding: 0 16px; }
+      .play { padding: 10px 16px; }
+      .champion-card { grid-template-columns: 64px 1fr; }
+      .champion-img { width: 64px; height: 64px; }
+      .spell { grid-template-columns: 30px 1fr; }
+      .spell img,
+      .spell img.spell-icon {
+        width: 30px !important;
+        height: 30px !important;
+        min-width: 30px !important;
+        max-width: 30px !important;
+        min-height: 30px !important;
+        max-height: 30px !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="riot">NEBOT<br>GAMES</div>
+    <div class="lol-mark">L</div>
+  </div>
+
+  <div class="nav-links">
+    <a href="#">APERÇU DU JEU</a>
+    <a href="#">CHAMPIONS</a>
+    <a href="#">ACTUALITÉS</a>
+    <a href="#">NOTES DE PATCH</a>
+    <a href="#">DÉCOUVRIR</a>
+    <a href="#">E-SPORT</a>
+    <a href="#">UNIVERS</a>
+    <a href="#">SUPPORT</a>
+  </div>
+
+  <div class="nav-actions">
+    <button class="search">⌕</button>
+    <button class="play">JOUER</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-bg"></div>
+
+  <div class="hero-inner">
+    <img class="hero-img" src="https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/a0d83fc4ddfd9dfccf036f1b1755ecd6af039c05-1920x1080.png" alt="Image du patch">
+
+    <p class="category">MISES À JOUR DU JEU</p>
+    <h1>NOTES DE PATCH 26.11</h1>
+    <p class="author">THE GOAT AMIENS, STERNEST</p>
+  </div>
+</header>
+
+<main class="page">
+
+  <section class="intro">
+    <p>
+      Bienvenue dans les notes de patch 26.11. Cette mise à jour apporte plusieurs ajustements
+      sur les champions, les objets et l’équilibrage général afin de stabiliser la méta actuelle.
+    </p>
+
+    <p>
+      Certains champions trop dominants reçoivent des nerfs ciblés, tandis que d’autres obtiennent
+      des buffs pour retrouver leur place dans le Discord de l’invocateur.
+    </p>
+  </section>
+
+  <section class="patch-section">
+    <h2>Champions</h2>
+
+    <div class="champion-grid">
+
+      <article class="champion-card">
+        <img class="champion-img" src="Jules.webp" alt="Juren">
+        <div>
+          <div class="card-head">
+            <h3>Juren</h3>
+            <span class="tag buff">Buff</span>
+          </div>
+          <p class="desc">Juren était trop solide en phase de lane et dans les combats prolongés.</p>
+          <div class="spell">
+            <img class="spell-icon" src="Spell_Jules.webp" alt="spell">
+            <div>
+              <h4>Q - Impact Titanesque</h4>
+              <p><strong>Dégâts bonus :</strong> 30/60/90/120/150 → 25/55/85/115/145</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="champion-card">
+        <img class="champion-img" src="Adri.webp" alt="Adreemo">
+        <div>
+          <div class="card-head">
+            <h3>Adreemo</h3>
+            <span class="tag buff">Buff</span>
+          </div>
+          <p class="desc">Adreemo reçoit un léger buff afin d’améliorer sa présence en toplane.</p>
+          <div class="spell">
+            <img class="spell-icon" src="Spell_Adrien.webp" alt="spell">
+            <div>
+              <h4>E - Sentier Secret</h4>
+              <p><strong>Ratio AP :</strong> 50% → 55%</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="champion-card">
+        <img class="champion-img" src="Louis.webp" alt="Luon">
+        <div>
+          <div class="card-head">
+            <h3>Luon</h3>
+            <span class="tag adjust">Ajustement</span>
+          </div>
+          <p class="desc">Luon récupère un peu de résistance pour mieux tenir les combats longs.</p>
+          <div class="spell">
+            <img class="spell-icon" src="Spell_Louis.webp" alt="spell">
+            <div>
+              <h4>W - Briseur de montagne</h4>
+              <p><strong>Bouclier :</strong> 60/85/110/135/160 → 70/95/120/145/170</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="champion-card">
+        <img class="champion-img" src="Thomas.webp" alt="Yasuo">
+        <div>
+          <div class="card-head">
+            <h3>Zomas</h3>
+            <span class="tag nerf">Nerf</span>
+          </div>
+          <p class="desc">Sa mobilité en phase de lane est légèrement réduite.</p>
+          <div class="spell">
+            <img class="spell-icon" src="Spell_Thomas.webp" alt="spell">
+            <div>
+              <h4>E - Chasse Nocturne </h4>
+              <p><strong>Cooldown :</strong> 0.5 sec → 0.6 sec</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="champion-card">
+        <img class="champion-img" src="Baptiste.webp" alt="Ahri">
+        <div>
+          <div class="card-head">
+            <h3>Vapt</h3>
+            <span class="tag adjust">Ajustement</span>
+          </div>
+          <p class="desc">Ajustement de sa consommation en mana.</p>
+          <div class="spell">
+            <img class="spell-icon" src="Spell_Bapt.webp" alt="spell">
+            <div>
+              <h4>R - Royaume des Âmes</h4>
+              <p><strong>Coût en mana :</strong> 155 → 150</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="champion-card">
+        <img class="champion-img" src="Lowell.webp" alt="Zed">
+        <div>
+          <div class="card-head">
+            <h3>Lowatin</h3>
+            <span class="tag buff">Buff</span>
+          </div>
+          <p class="desc">Lowatin reçoit un buff pour favoriser sa phase de lane en early game.</p>
+          <div class="spell">
+            <img class="spell-icon" src="Spell_Lowell.webp" alt="spell">
+            <div>
+              <h4>Q - Balle Royale</h4>
+              <p><strong>Dégâts aux mignons :</strong> 80% → 100%</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+
+      <article class="champion-card">
+        <img class="champion-img" src="Kevin.webp" alt="Lux">
+        <div>
+          <div class="card-head">
+            <h3>Zinke</h3>
+            <span class="tag buff">Buff</span>
+          </div>
+          <p class="desc">Zinke reçoit un léger buff pour améliorer son contrôle en midlane.</p>
+          <div class="spell">
+            <img class="spell-icon" src="Spell_Kev.webp" alt="spell">
+            <div>
+              <h4>R - Nova Instable </h4>
+              <p><strong>Cooldown :</strong> 110 sec → 80 sec</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+
+      <article class="champion-card">
+        <img class="champion-img" src="Max.webp" alt="Kayn">
+        <div>
+          <div class="card-head">
+            <h3>Max Zok</h3>
+            <span class="tag buff">Buff</span>
+          </div>
+          <p class="desc">Max Koz reçoit un buff afin que le champion soit plus solide en mid et fin game.</p>
+          <div class="spell">
+            <img class="spell-icon" src="Spell_Max.webp" alt="spell">
+            <div>
+              <h4>W - Prophete du Neant</h4>
+              <p><strong>Dégâts AP :</strong> 95% → 105%</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="patch-section">
+    <h2>Objets</h2>
+
+    <div class="item-grid">
+
+      <article class="item-card">
+        <img src="Livre.webp" alt="Force de la Trinité">
+        <div>
+          <div class="card-head">
+            <h3>Tome du donjon</h3>
+            <span class="tag adjust">Ajustement</span>
+          </div>
+          <p><strong>PV :</strong> 300 → 333</p>
+          <p><strong>Dégâts d’attaque :</strong> 36 → 35</p>
+        </div>
+      </article>
+
+      <article class="item-card">
+        <img src="monster.webp" alt="Lame du roi déchu">
+        <div>
+          <div class="card-head">
+            <h3>Coeur du monstre gelé </h3>
+            <span class="tag nerf">Nerf</span>
+          </div>
+          <p><strong>Vol de vie :</strong> 10% → 8%</p>
+        </div>
+      </article>
+
+      <article class="item-card">
+        <img src="Brownie.webp" alt="Égide solaire">
+        <div>
+          <div class="card-head">
+            <h3>Le péché du Roi </h3>
+            <span class="tag buff">Buff</span>
+          </div>
+          <p><strong>Dégâts immolation :</strong> 12 → 15</p>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  26.11 patch notes —  affilié à Nebot Games.
+</footer>
+
+</body>
+</html>
